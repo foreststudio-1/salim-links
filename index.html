@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>오늘의 살림템 특가 모음</title>
+<style>
+:root {
+  --ground: #F6F7F9;
+  --card: #FFFFFF;
+  --fill: #F3F4F6;
+  --text: #111214;
+  --quiet: #6B7078;
+  --faint: #9AA0A8;
+  --key: #111214;
+  --on-key: #FFFFFF;
+  --accent: #D32F2F;
+  --accent-bg: rgba(211, 47, 47, 0.10);
+  --blue: #1D4ED8;
+  --blue-bg: rgba(29, 78, 216, 0.10);
+  --green: #047857;
+  --green-bg: rgba(4, 120, 87, 0.10);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #101114;
+    --card: #1B1D22;
+    --fill: rgba(255, 255, 255, 0.08);
+    --text: #F4F5F7;
+    --quiet: #B6BAC4;
+    --faint: #7E8490;
+    --key: #F4F5F7;
+    --on-key: #111214;
+    --accent: #FF7A7A;
+    --accent-bg: rgba(255, 122, 122, 0.14);
+    --blue: #7DB2FF;
+    --blue-bg: rgba(125, 178, 255, 0.15);
+    --green: #5EE0B0;
+    --green-bg: rgba(94, 224, 176, 0.14);
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--text);
+  font-family: Pretendard, system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+  padding-bottom: calc(28px + env(safe-area-inset-bottom));
+}
+.wrap {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.hero {
+  background: #14181F;
+  color: #FFFFFF;
+  border-radius: 20px;
+  padding: 20px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.hero-text h1 {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.hero-text p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.80);
+}
+.hero-count {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: rgba(255,255,255,0.14);
+  border-radius: 999px;
+  padding: 8px 12px;
+  white-space: nowrap;
+}
+.search-card {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.search-icon {
+  position: absolute;
+  left: 14px;
+  width: 18px;
+  height: 18px;
+  color: var(--quiet);
+  pointer-events: none;
+}
+.search-input {
+  width: 100%;
+  min-height: 46px;
+  border: none;
+  border-radius: 12px;
+  background: var(--fill);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 15px;
+  padding: 10px 40px 10px 40px;
+  outline: none;
+  appearance: none;
+}
+.search-input::placeholder { color: var(--faint); }
+.search-input:focus { box-shadow: 0 0 0 2px var(--key); }
+.clear-btn {
+  position: absolute;
+  right: 6px;
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: transparent;
+  color: var(--quiet);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.clear-btn.show { display: flex; }
+.chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  min-width: 0;
+}
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  min-height: 36px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--quiet);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.chip:active { transform: scale(0.97); }
+.chip.active { background: var(--key); color: var(--on-key); }
+.list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 4px 0;
+  font-size: 13px;
+  color: var(--quiet);
+}
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.item-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--card);
+  border-radius: 20px;
+  padding: 12px 14px;
+  text-decoration: none;
+  color: inherit;
+  min-height: 88px;
+  transition: transform 120ms ease-out;
+}
+.item-card:active { transform: scale(0.985); }
+.thumb-wrap {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.num-pill {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  padding: 2px 6px;
+  border-radius: 7px;
+  background: rgba(17, 18, 20, 0.82);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.item-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.item-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.tag {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+.tag.hot { background: var(--blue-bg); color: var(--blue); }
+.tag.cat { background: var(--fill); color: var(--quiet); }
+.item-title {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.item-desc {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--quiet);
+}
+.item-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+.price {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+.disc {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.date-note {
+  font-size: 12px;
+  color: var(--quiet);
+}
+.go-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--quiet);
+  flex-shrink: 0;
+}
+.empty {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--quiet);
+  font-size: 14px;
+  display: none;
+}
+.empty.show { display: block; }
+.more-btn {
+  width: 100%;
+  min-height: 48px;
+  border: none;
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 120ms ease-out;
+}
+.more-btn.show { display: flex; }
+.more-btn:active { transform: scale(0.98); }
+.disclaimer {
+  padding: 4px 6px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--quiet);
+  text-align: center;
+}
+@media (min-width: 640px) {
+  .wrap { padding: 24px; gap: 14px; }
+  .hero { padding: 24px; }
+  .hero-text h1 { font-size: 25px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <div class="hero-text">
+      <h1>오늘의 살림템 특가 모음</h1>
+      <p>영상 속 번호나 키워드로 바로 찾고<br>최저가·로켓배송 링크로 이동하세요</p>
+    </div>
+    <span class="hero-count" id="heroCount">총 11개</span>
+  </section>
+
+  <section class="search-card">
+    <div class="search-box">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      <input id="q" class="search-input" type="search" placeholder="번호·상품명 검색 (예: 11, 곰팡이, 청소기)" autocomplete="off">
+      <button id="clearBtn" class="clear-btn" type="button" aria-label="검색어 지우기">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="chips" id="chips">
+      <button class="chip active" type="button" data-cat="all">전체</button>
+      <button class="chip" type="button" data-cat="욕실·청소">욕실·청소</button>
+      <button class="chip" type="button" data-cat="주방">주방</button>
+      <button class="chip" type="button" data-cat="수납·정리">수납·정리</button>
+      <button class="chip" type="button" data-cat="겨울·생활">겨울·생활</button>
+      <button class="chip" type="button" data-cat="디지털·차량">디지털·차량</button>
+      <button class="chip" type="button" data-cat="가전·고가템">가전·고가템</button>
+    </div>
+  </section>
+
+  <div class="list-head">
+    <span>인기 · 최신 등록순</span>
+    <span id="countLabel">총 11개</span>
+  </div>
+
+  <div class="items" id="items"></div>
+  <div class="empty" id="empty">찾으시는 번호나 상품이 아직 없어요.</div>
+  <button class="more-btn" id="moreBtn" type="button"></button>
+
+  <p class="disclaimer">
+    이 페이지의 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. 가격은 등록 시점 기준이며 변동될 수 있습니다.
+  </p>
+</div>
+
+<script>
+(() => {
+  const DATA = [{"n":1,"c":"욕실·청소","t":"코멧 무타공 바스켓 욕실 선반 2개입","d":"구멍 안 뚫고 욕실 정리 끝 · 타일/유리 추천","p":6990,"dc":40,"u":"https://link.coupang.com/a/jDl2WzX7iC","i":"images/01.png","r":true,"g":"유튜브 1호"},{"n":2,"c":"욕실·청소","t":"홈스타 막힌곳을 부탁해 매직펑펑 2L","d":"막힌 욕실·싱크대 배수구 부어두면 뚫림","p":3990,"dc":33,"u":"https://link.coupang.com/a/jDwIkzsS16","i":"images/02.png","r":true,"g":"재구매 1위"},{"n":3,"c":"욕실·청소","t":"코멧 베이직 정전기 청소포 200매","d":"머리카락·먼지 1장 35원꼴 가성비 대용량","p":7130,"dc":52,"u":"https://link.coupang.com/a/jDwJwvq7nE","i":"images/03.png","r":true,"g":"반값 특가"},{"n":4,"c":"주방","t":"실리콘 똑딱이 수전 물받이 매트 L","d":"싱크대·세면대 물고임, 물때 곰팡이 방지","p":6990,"dc":0,"u":"https://link.coupang.com/a/jDwKNhgFrg","i":"images/04.png","r":true,"g":"베스트"},{"n":5,"c":"주방","t":"무디타 마그넷 스텐 슬라이서 채칼 세트","d":"자석 보관 + 칼날 교체로 채썰기·슬라이스 끝","p":15900,"dc":51,"u":"https://link.coupang.com/a/jDwMamc6KW","i":"images/05.png","r":true,"g":"반값 특가"},{"n":6,"c":"주방","t":"벽걸이 음식물쓰레기통 8L + 비닐 100p","d":"싱크대 문에 걸어 허리 안 굽히고 냄새 차단","p":6590,"dc":4,"u":"https://link.coupang.com/a/jDwNv5ASES","i":"images/06.png","r":true,"g":""},{"n":7,"c":"수납·정리","t":"코멧 어깨 뿔 방지 논슬립 옷걸이 30개","d":"니트·티셔츠 어깨 자국 없이 깔끔한 수납","p":15890,"dc":46,"u":"https://link.coupang.com/a/jDwO6Bxpy8","i":"images/07.png","r":true,"g":"베스트"},{"n":8,"c":"수납·정리","t":"코멧 이불 압축팩 8개입 + 펌프 세트","d":"부피 큰 계절 이불·패딩 옷장 공간 1/3 축소","p":9990,"dc":66,"u":"https://link.coupang.com/a/jDwQuZ07ZQ","i":"images/08.png","r":true,"g":"66% 할인"},{"n":9,"c":"겨울·생활","t":"쟈니베어 군인핫팩 특대형 180g 30개","d":"오래가는 대용량 180g · 30개입 쟁여템","p":14980,"dc":40,"u":"https://link.coupang.com/a/jDwR0cvX3Y","i":"images/09.png","r":true,"g":"겨울 인기"},{"n":10,"c":"수납·정리","t":"엔더 잘붙는 전선정리 고정 클립 30개","d":"책상 뒤·충전 케이블 안 떨어지게 깔끔 고정","p":3900,"dc":33,"u":"https://link.coupang.com/a/jDwTcxkfSK","i":"images/10.png","r":true,"g":""},{"n":11,"c":"욕실·청소","t":"홈스타 맥스프레쉬 뿌리는 곰팡이 싹 세정제, 500ml, 1개","d":"","p":3230,"dc":5,"u":"https://link.coupang.com/a/jDxjuHbFjo","i":"images/11.jpg","r":true,"g":""}];
+  const PAGE = 30;
+  const q = document.getElementById('q');
+  const clearBtn = document.getElementById('clearBtn');
+  const chips = Array.from(document.querySelectorAll('.chip'));
+  const itemsEl = document.getElementById('items');
+  const empty = document.getElementById('empty');
+  const countLabel = document.getElementById('countLabel');
+  const moreBtn = document.getElementById('moreBtn');
+  const heroCount = document.getElementById('heroCount');
+  let activeCat = 'all';
+  let limit = PAGE;
+  let filtered = DATA;
+
+  const fmt = n => n.toLocaleString('ko-KR') + '원';
+  const pad = n => String(n).padStart(2, '0');
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function cardHtml(it) {
+    const tags = [];
+    if (it.g) tags.push(`<span class="tag">${esc(it.g)}</span>`);
+    tags.push(`<span class="tag cat">${esc(it.c)}</span>`);
+    const meta = [];
+    if (it.dc > 0) meta.push(`<span class="disc">${it.dc}%</span>`);
+    meta.push(`<span class="price">${fmt(it.p)}</span>`);
+    meta.push(`<span class="date-note">${it.r ? '로켓배송 · ' : ''}12/20 기준</span>`);
+    return `<a class="item-card" href="${esc(it.u)}" target="_blank" rel="noopener noreferrer">
+      <div class="thumb-wrap">
+        <img class="thumb" src="${esc(it.i)}" alt="${esc(it.t)}" loading="lazy" decoding="async">
+        <span class="num-pill">${pad(it.n)}</span>
+      </div>
+      <div class="item-body">
+        <div class="item-top">${tags.join('')}<span class="item-title">${esc(it.t)}</span></div>
+        ${it.d ? `<div class="item-desc">${esc(it.d)}</div>` : ''}
+        <div class="item-meta">${meta.join('')}</div>
+      </div>
+      <svg class="go-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+    </a>`;
+  }
+
+  function match(it, term) {
+    if (activeCat !== 'all' && it.c !== activeCat) return false;
+    if (!term) return true;
+    const num = String(it.n);
+    if (term === num || term === pad(it.n)) return true;
+    const hay = (pad(it.n) + ' ' + it.t + ' ' + (it.d||'') + ' ' + it.c).toLowerCase();
+    return hay.includes(term);
+  }
+
+  function render() {
+    const term = q.value.trim().toLowerCase();
+    clearBtn.classList.toggle('show', term.length > 0);
+    filtered = DATA.filter(it => match(it, term));
+    const shown = filtered.slice(0, limit);
+    itemsEl.innerHTML = shown.map(cardHtml).join('');
+    empty.classList.toggle('show', filtered.length === 0);
+    countLabel.textContent = `총 ${filtered.length}개`;
+    const rest = filtered.length - shown.length;
+    if (rest > 0) {
+      moreBtn.textContent = `더 보기 (${Math.min(PAGE, rest)}개 · 남은 ${rest}개)`;
+      moreBtn.classList.add('show');
+    } else {
+      moreBtn.classList.remove('show');
+    }
+  }
+
+  q.addEventListener('input', () => { limit = PAGE; render(); });
+  clearBtn.addEventListener('click', () => { q.value = ''; limit = PAGE; render(); q.focus(); });
+  chips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      chips.forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      activeCat = chip.dataset.cat;
+      limit = PAGE;
+      render();
+    });
+  });
+  moreBtn.addEventListener('click', () => { limit += PAGE; render(); });
+  render();
+})();
+</script>
+</body>
+</html>
