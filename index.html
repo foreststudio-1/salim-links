@@ -402,7 +402,7 @@ body {
     const meta = [];
     if (it.dc > 0) meta.push(`<span class="disc">${it.dc}%</span>`);
     meta.push(`<span class="price">${fmt(it.p)}</span>`);
-    meta.push(`<span class="date-note">${it.r ? '로켓배송 · ' : ''}12/20 기준</span>`);
+    meta.push(`<span class="date-note">${it.r ? '로켓배송 · ' : ''}12/21 기준</span>`);
     return `<a class="item-card" href="${esc(it.u)}" target="_blank" rel="noopener noreferrer">
       <div class="thumb-wrap">
         <img class="thumb" src="${(window.SALIM_IMG && window.SALIM_IMG[it.n]) || esc(it.i)}" alt="${esc(it.t)}" loading="lazy" decoding="async">
